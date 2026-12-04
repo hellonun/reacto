@@ -33,12 +33,22 @@ Controls: **press & hold** anywhere (or the START button) to crank and start the
 **tap STOP** to turn it off; **BEEP!** honks the horn (different per engine); **hold ⚙** to pick another engine.
 On Android the phone also vibrates with the engine.
 
+### 🧪 Phone demo (`/demo/`)
+One page that demos every phone sensor and output from the KU brief deck, for class and for kids to try. Pick a tile, or link straight to one with a hash, e.g. `/demo/#tilt`. The ‹ › buttons step through all of them.
+
+- **What a phone can feel:** touch, camera, microphone, tilt, shake, turn (compass), place (GPS, best outside), time.
+- **The cardboard is the button:** cover it, knock on it, blow in it, feed it a card (QR), roll a ball past, turn the crank, put it to bed, tap a tag (NFC, Android only).
+- **How a phone can answer:** face, glow, floating picture, sound, voice, buzz (Android only, with a safety note), shadow (flashlight; most phones fall back to screen light), a friend (two phones over the internet).
+
+Every demo that needs the camera, microphone, motion or location asks first with a Start button. Nothing is recorded or sent anywhere, except "a friend", which uses the free PeerJS server to connect two phones. The QR reader, test-card maker and PeerJS load from cdn.jsdelivr.net.
+
 ## Hosting on GitHub Pages
 This folder is the whole website. `.github/workflows/pages.yml` publishes only `phone/` whenever something in it changes on `main` (Settings → Pages → Source must be **GitHub Actions**).
 
 - Hub: `https://hellonun.github.io/reacto/`
 - Eyes: `https://hellonun.github.io/reacto/eyes/`
 - Engine: `https://hellonun.github.io/reacto/engine/`
+- Demo: `https://hellonun.github.io/reacto/demo/`
 
 To add a creation, make a new folder here with an `index.html` and add a card for it in `index.html`.
 
