@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8ec">
+<title>Reacto · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1f1a17; --cream:#fff8ec; --feel:#3db5a5; --btn:#ffe000; --ans:#8f97e6; --pink:#ff5d8f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--cream); color:var(--ink); font-family:'Baloo 2', system-ui, sans-serif; }
+
+  /* ---------- home ---------- */
+  #home { max-width:1000px; margin:0 auto; padding:max(20px, env(safe-area-inset-top)) 16px 40px; }
+  .back-hub { color:inherit; font-weight:800; text-decoration:none; opacity:.55; font-size:16px; }
+  h1 { font-size:clamp(42px, 11vw, 72px); margin:4px 0 0; line-height:1; }
+  .lede { font-size:18px; opacity:.75; margin:6px 0 0; max-width:640px; }
+  section.group { margin-top:24px; border:4px solid var(--ink); border-radius:28px; padding:18px; box-shadow:0 6px 0 var(--ink); }
+  section.group h2 { margin:0; font-size:clamp(28px, 6.5vw, 40px); line-height:1.05; }
+  section.group .motto { margin:2px 0 14px; font-weight:600; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+  .tile { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; font:inherit; color:inherit;
+    background:#fff; border:3px solid var(--ink); border-radius:20px; padding:12px 14px; cursor:pointer; box-shadow:0 4px 0 var(--ink); }
+  .tile:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  .tile .ic { font-size:38px; line-height:1.15; }
+  .tile b { font-size:22px; line-height:1.1; }
+  .tile span { font-size:14px; opacity:.7; line-height:1.2; }
+  .badge { position:absolute; top:8px; right:8px; background:var(--btn); border:2px solid var(--ink); border-radius:999px; font-size:11px; font-weight:800; padding:0 7px; }
+  .foot { margin-top:22px; font-size:14px; opacity:.7; line-height:1.4; }
+
+  /* ---------- demo view ---------- */
+  #view { position:fixed; inset:0; display:none; flex-direction:column; background:var(--cream); }
+  #view.on { display:flex; }
+  .bar { display:flex; align-items:center; gap:8px; padding:max(8px, env(safe-area-inset-top)) 10px 8px; border-bottom:4px solid var(--ink); }
+  .bar .t { flex:1; min-width:0; }
+  .bar .t b { display:block; font-size:24px; line-height:1.05; }
+  .bar .t span { display:block; font-size:14px; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .round { font:inherit; font-weight:800; font-size:22px; width:44px; height:44px; border-radius:50%; border:3px solid var(--ink); background:#fff;
+    cursor:pointer; flex:0 0 auto; display:grid; place-items:center; padding:0; color:var(--ink); }
+  #stage { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+  .vis { position:relative; flex:1; min-height:0; overflow:hidden; }
+  canvas.fill { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  .read { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:8px 10px 0; }
+  .read:empty { display:none; }
+  .pill { background:#fff; border:3px solid var(--ink); border-radius:14px; padding:2px 12px; text-align:center; min-width:84px; }
+  .pill small { display:block; font-size:12px; opacity:.6; line-height:1.2; }
+  .pill b { font-size:21px; line-height:1.2; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; padding:10px 10px max(12px, env(safe-area-inset-bottom)); }
+  .ctrl:empty { display:none; }
+  .btn { font:inherit; font-weight:800; font-size:17px; border:3px solid var(--ink); border-radius:999px; padding:3px 15px; background:#fff;
+    color:var(--ink); cursor:pointer; box-shadow:0 4px 0 var(--ink); }
+  .btn:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  .btn.go { background:var(--pink); color:#fff; font-size:24px; padding:6px 32px; }
+  .btn.on { background:var(--ink); color:#fff; }
+  .btn:disabled { opacity:.4; }
+  .gate { position:absolute; inset:0; z-index:6; background:var(--cream); display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:24px; gap:12px; }
+  .gicon { font-size:64px; line-height:1; }
+  .gate p { font-size:19px; max-width:440px; margin:0; line-height:1.3; }
+  .gerr { color:#b3261e; font-weight:600; max-width:440px; font-size:15px; }
+  .pop { position:absolute; left:50%; top:40%; font-size:clamp(40px, 11vw, 88px); font-weight:800; pointer-events:none; white-space:nowrap;
+    animation:pop .95s ease-out forwards; text-shadow:0 4px 0 #fff, 0 -2px 0 #fff; z-index:4; }
+  @keyframes pop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.4); } 20% { opacity:1; transform:translate(-50%,-50%) scale(1.15); }
+    70% { opacity:1; transform:translate(-50%,-62%) scale(1); } 100% { opacity:0; transform:translate(-50%,-78%) scale(1); } }
+  .hint { position:absolute; left:12px; right:12px; bottom:10px; text-align:center; font-size:15px; font-weight:600; opacity:.7; pointer-events:none; z-index:3; }
+  .warn { background:#fff3c4; border:3px solid var(--ink); border-radius:16px; padding:8px 12px; font-size:15px; margin:10px; line-height:1.3; }
+  .warn.top { position:absolute; left:0; right:0; top:0; z-index:5; }
+  video.cam { position:absolute; right:10px; top:10px; width:30%; max-width:180px; border:3px solid var(--ink); border-radius:14px; z-index:3; background:#000; }
+  video.cam.mirror { transform:scaleX(-1); }
+  .slider { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; }
+  input[type=range] { accent-color:var(--pink); }
+  input[type=text] { font:inherit; font-size:18px; border:3px solid var(--ink); border-radius:14px; padding:4px 12px; min-width:0; }
+  select { font:inherit; font-size:15px; border:3px solid var(--ink); border-radius:12px; padding:2px 6px; background:#fff; max-width:220px; }
+  .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; text-align:center; }
+  .big { font-size:clamp(40px, 12vw, 96px); font-weight:800; line-height:1; }
+  .pads { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; width:100%; max-width:560px; }
+  .pad { font:inherit; font-weight:800; font-size:16px; aspect-ratio:1; border:3px solid var(--ink); border-radius:20px; background:#fff; cursor:pointer;
+    box-shadow:0 4px 0 var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--ink); padding:4px; }
+  .pad i { font-style:normal; font-size:34px; line-height:1.1; }
+  .pad:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  .sw { width:36px; height:36px; border-radius:50%; border:3px solid var(--ink); cursor:pointer; padding:0; }
+  .sw.sel { outline:3px solid var(--pink); outline-offset:2px; }
+  .code { font-size:clamp(48px, 14vw, 80px); font-weight:800; letter-spacing:.12em; line-height:1; }
+</style>
+</head>
+<body>
+
+<main id="home">
+  <a class="back-hub" href="../">← Reacto</a>
+  <h1>Phone demo</h1>
+  <p class="lede">Everything a phone can feel and every way it can answer. Pick one to try it live.</p>
+  <div id="groups"></div>
+  <p class="foot">
+    Works best in Chrome on a phone, over this https link. The phone always asks before it uses the camera, microphone, motion or location. Say yes to try it.<br>
+    On iPhone, switch the ringer on to hear sounds.
+  </p>
+</main>
+
+<div id="view">
+  <div class="bar">
+    <button class="round" id="vback" aria-label="Back to all">←</button>
+    <div class="t"><b id="vtitle"></b><span id="vsub"></span></div>
+    <button class="round" id="vprev" aria-label="Previous">‹</button>
+    <button class="round" id="vnext" aria-label="Next">›</button>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const INK = '#1f1a17';
+
+// ================= helpers =================
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const now = () => performance.now();
+
+// Everything a demo starts (listeners, loops, streams) is registered here, so leaving the demo stops all of it.
+function makeLife() {
+  const fns = []; let alive = true;
+  return {
+    get alive() { return alive; },
+    add(fn) { fns.push(fn); },
+    on(t, ev, fn, opt) { t.addEventListener(ev, fn, opt); fns.push(() => t.removeEventListener(ev, fn, opt)); },
+    loop(fn) {
+      let id = 0;
+      const tick = t => { if (!alive) return; try { fn(t); } catch (e) { console.error(e); } id = requestAnimationFrame(tick); };
+      id = requestAnimationFrame(tick); fns.push(() => cancelAnimationFrame(id));
+    },
+    every(ms, fn) { const id = setInterval(fn, ms); fns.push(() => clearInterval(id)); },
+    after(ms, fn) { const id = setTimeout(fn, ms); fns.push(() => clearTimeout(id)); },
+    end() { alive = false; while (fns.length) { try { fns.pop()(); } catch (e) {} } },
+  };
+}
+
+function layout(stage) {
+  const vis = h('div', { class: 'vis' }), read = h('div', { class: 'read' }), ctrl = h('div', { class: 'ctrl' });
+  stage.append(vis, read, ctrl);
+  return { vis, read, ctrl };
+}
+function canvasIn(parent, life) {
+  const c = h('canvas', { class: 'fill' }); parent.append(c);
+  const x = c.getContext('2d');
+  const o = { c, x, W: 1, H: 1 };
+  const fit = () => {
+    const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    o.W = Math.max(1, r.width); o.H = Math.max(1, r.height);
+    c.width = Math.round(o.W * d); c.height = Math.round(o.H * d); x.setTransform(d, 0, 0, d, 0, 0);
+  };
+  fit();
+  const ro = new ResizeObserver(fit); ro.observe(c); life.add(() => ro.disconnect());
+  return o;
+}
+function pill(parent, label, val = '–') {
+  const b = h('b', {}, val); parent.append(h('div', { class: 'pill' }, h('small', {}, label), b));
+  return v => { b.textContent = v; };
+}
+function pop(parent, text) { const p = h('div', { class: 'pop' }, text); parent.append(p); setTimeout(() => p.remove(), 1000); }
+function hint(parent, text) { const el = h('div', { class: 'hint' }, text); parent.append(el); return el; }
+function warn(parent, text, top = true) { const el = h('div', { class: 'warn' + (top ? ' top' : '') }, text); parent.append(el); return el; }
+function sensSlider(ctrl, label = 'sensitivity') {
+  const r = h('input', { type: 'range', min: '0.4', max: '2.5', step: '0.1', value: '1' });
+  ctrl.append(h('label', { class: 'slider' }, label, r));
+  return () => +r.value;
+}
+// Shows a warning if a sensor never sends anything (e.g. opened on a laptop).
+function expectData(life, parent, msg, ms = 2500) {
+  const st = { got: false };
+  life.after(ms, () => { if (!st.got) warn(parent, msg); });
+  return st;
+}
+const loaded = {};
+function loadScript(src) {
+  if (!loaded[src]) loaded[src] = new Promise((res, rej) => {
+    const s = h('script', { src }); s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('Could not load ' + src + '. Check the internet connection.')); };
+    document.head.append(s);
+  });
+  return loaded[src];
+}
+function errText(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'The phone said no. Tap the icon next to the web address, allow it, then try again.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'This device does not have that sensor.';
+  if (n === 'NotReadableError') return 'Another app is using it. Close other apps that use the camera or microphone and try again.';
+  return (e && e.message) || String(e);
+}
+
+// ---------- sound ----------
+let AC = null;
+function ac() {
+  if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone({ type = 'sine', f = 440, f2 = null, dur = 0.3, vol = 0.3, delay = 0 } = {}) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise({ dur = 0.3, vol = 0.3, freq = 1000, delay = 0 } = {}) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + delay, len = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(); s.buffer = buf;
+  const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = freq;
+  const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl).connect(g).connect(c.destination); s.start(t);
+}
+const SFX = {
+  beep: () => tone({ type: 'square', f: 880, dur: 0.15, vol: 0.2 }),
+  boing: () => { tone({ f: 180, f2: 560, dur: 0.3, vol: 0.4 }); tone({ f: 560, f2: 260, dur: 0.3, vol: 0.3, delay: 0.28 }); },
+  roar: () => { tone({ type: 'sawtooth', f: 120, f2: 60, dur: 1.1, vol: 0.3 }); noise({ dur: 1.1, vol: 0.35, freq: 700 }); },
+  drum: () => { tone({ f: 160, f2: 45, dur: 0.45, vol: 0.9 }); noise({ dur: 0.08, vol: 0.25, freq: 3000 }); },
+  magic: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone({ type: 'triangle', f, dur: 0.3, vol: 0.18, delay: i * 0.07 })),
+  horn: () => { tone({ type: 'sawtooth', f: 392, dur: 0.5, vol: 0.15 }); tone({ type: 'sawtooth', f: 494, dur: 0.5, vol: 0.15 }); },
+  laser: () => tone({ type: 'square', f: 1600, f2: 120, dur: 0.35, vol: 0.12 }),
+  tada: () => { tone({ type: 'triangle', f: 523, dur: 0.14, vol: 0.25 }); [523, 659, 784].forEach(f => tone({ type: 'triangle', f, dur: 0.9, vol: 0.2, delay: 0.16 })); },
+};
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+// ---------- motion ----------
+function askMotion() {
+  const asks = [];
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
+    asks.push(DeviceOrientationEvent.requestPermission().catch(() => 'denied'));
+  if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function')
+    asks.push(DeviceMotionEvent.requestPermission().catch(() => 'denied'));
+  // Like the Eyes page: never block here. If motion really is off, the demo shows a "no motion data" note instead.
+  return Promise.all(asks);
+}
+// Acceleration without gravity, in m/s². Falls back to a high-pass filter if the browser only gives gravity-included values.
+function linAcc() {
+  let g = null;
+  return e => {
+    const a = e.acceleration;
+    if (a && a.x != null) return Math.hypot(a.x, a.y, a.z);
+    const b = e.accelerationIncludingGravity;
+    if (!b || b.x == null) return null;
+    if (!g) g = { x: b.x, y: b.y, z: b.z };
+    g.x = g.x * 0.9 + b.x * 0.1; g.y = g.y * 0.9 + b.y * 0.1; g.z = g.z * 0.9 + b.z * 0.1;
+    return Math.hypot(b.x - g.x, b.y - g.y, b.z - g.z);
+  };
+}
+
+// ---------- camera ----------
+function sampler(video, w = 48, hh = 36) {
+  const c = document.createElement('canvas'); c.width = w; c.height = hh;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  let prev = null;
+  return () => {
+    if (video.readyState < 2) return null;
+    x.drawImage(video, 0, 0, w, hh);
+    const d = x.getImageData(0, 0, w, hh).data, cur = new Float32Array(w * hh);
+    let sum = 0, diff = 0;
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      cur[j] = l; sum += l; if (prev) diff += Math.abs(l - prev[j]);
+    }
+    prev = cur;
+    return { bright: sum / cur.length, motion: diff / cur.length };
+  };
+}
+// Opens a camera, shows a small preview, adds a switch button and calls onFrame with brightness/motion every frame.
+async function cameraRig(vis, ctrl, life, { facing = 'user', onFrame, preview = true }) {
+  const video = h('video', { class: 'cam', playsinline: true, muted: true, autoplay: true });
+  video.muted = true; if (!preview) video.style.display = 'none';
+  vis.append(video);
+  let stream = null, smp = null, face = facing;
+  async function start(f) {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: f, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    face = f; video.srcObject = stream; video.classList.toggle('mirror', f === 'user');
+    await video.play().catch(() => {});
+    smp = sampler(video);
+  }
+  life.add(() => { if (stream) stream.getTracks().forEach(t => t.stop()); });
+  await start(face);
+  ctrl.append(h('button', { class: 'btn', onclick: () => start(face === 'user' ? 'environment' : 'user').catch(e => warn(vis, errText(e))) }, '🔄 switch camera'));
+  if (onFrame) life.loop(t => { const s = smp && smp(); if (s) onFrame(s, t); });
+  return { video, get stream() { return stream; } };
+}
+
+// ---------- microphone ----------
+async function openMic(life) {
+  const ctx = ac();
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  life.add(() => stream.getTracks().forEach(t => t.stop()));
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+  an.fftSize = 2048; an.smoothingTimeConstant = 0.3; src.connect(an);
+  life.add(() => src.disconnect());
+  const td = new Float32Array(an.fftSize), fd = new Uint8Array(an.frequencyBinCount);
+  const binHz = ctx.sampleRate / an.fftSize;
+  return {
+    sr: ctx.sampleRate, fd, td,
+    read() {
+      an.getFloatTimeDomainData(td); an.getByteFrequencyData(fd);
+      let s = 0; for (let i = 0; i < td.length; i++) s += td[i] * td[i];
+      return Math.sqrt(s / td.length);
+    },
+    band(lo, hi) { let s = 0, n = 0; for (let i = Math.max(1, Math.floor(lo / binHz)); i < Math.min(fd.length, hi / binHz); i++) { s += fd[i]; n++; } return n ? s / n : 0; },
+  };
+}
+// Simple autocorrelation pitch finder: returns Hz, or 0 if there is no clear note.
+function findPitch(buf, sr) {
+  const size = 1024, minLag = Math.floor(sr / 1000), maxLag = Math.min(buf.length - size - 1, Math.floor(sr / 80));
+  let e = 0; for (let i = 0; i < size; i++) e += buf[i] * buf[i];
+  if (e / size < 0.0004) return 0;
+  let best = 0, bestC = 0;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let c = 0; for (let i = 0; i < size; i++) c += buf[i] * buf[i + lag];
+    if (c > bestC) { bestC = c; best = lag; }
+  }
+  return best && bestC / e > 0.75 ? sr / best : 0;
+}
+const NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const noteName = f => { const n = Math.round(12 * Math.log2(f / 440) + 69); return NOTES[(n % 12 + 12) % 12] + (Math.floor(n / 12) - 1); };
+
+// ---------- drawing ----------
+function drawEyes(x, W, H, o) {
+  const r = Math.min(W * 0.17, H * 0.28), cy = o.cy != null ? o.cy : H * 0.45;
+  const lw = Math.max(4, r * 0.08);
+  for (const cx of [W * 0.31, W * 0.69]) {
+    x.fillStyle = '#fff'; x.strokeStyle = INK; x.lineWidth = lw;
+    x.beginPath(); x.ellipse(cx, cy, r, r * 1.1, 0, 0, Math.PI * 2); x.fill();
+    const pr = r * (o.pupil || 0.45), px = cx + (o.lx || 0) * r * 0.42, py = cy + (o.ly || 0) * r * 0.45;
+    x.fillStyle = INK; x.beginPath(); x.arc(px, py, pr, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(px - pr * 0.35, py - pr * 0.35, pr * 0.28, 0, Math.PI * 2); x.fill();
+    const open = o.open == null ? 1 : o.open;
+    if (open < 1) {
+      x.save(); x.beginPath(); x.ellipse(cx, cy, r, r * 1.1, 0, 0, Math.PI * 2); x.clip();
+      x.fillStyle = o.bg; x.fillRect(cx - r - 4, cy - r * 1.1 - 4, 2 * r + 8, (1 - open) * r * 2.2 + 4);
+      x.restore();
+    }
+    x.strokeStyle = INK; x.beginPath(); x.ellipse(cx, cy, r, r * 1.1, 0, 0, Math.PI * 2); x.stroke();
+    if (open < 0.12) { x.beginPath(); x.moveTo(cx - r * 0.75, cy); x.quadraticCurveTo(cx, cy + r * 0.4, cx + r * 0.75, cy); x.stroke(); }
+  }
+  if (o.mouth) {
+    const mw = r * 0.9, my = cy + r * 1.55;
+    x.strokeStyle = INK; x.lineWidth = lw; x.lineCap = 'round'; x.beginPath();
+    if (o.mouth === 'o') { x.ellipse(W / 2, my, r * 0.22, r * 0.28, 0, 0, Math.PI * 2); x.stroke(); }
+    else { x.moveTo(W / 2 - mw / 2, my); x.quadraticCurveTo(W / 2, my + (o.mouth === 'smile' ? r * 0.45 : 0), W / 2 + mw / 2, my); x.stroke(); }
+  }
+}
+function blinker() {
+  let next = now() + 2000 + Math.random() * 3000;
+  return () => {
+    const t = now();
+    if (t > next + 160) next = t + 2000 + Math.random() * 3500;
+    const d = t - next;
+    return d > 0 && d < 160 ? Math.abs(d - 80) / 80 : 1;
+  };
+}
+
+// ================= the demos =================
+const GROUPS = [
+  { id: 'feel', name: 'what a phone can feel', motto: 'the phone asks first. the player says yes.', color: 'var(--feel)' },
+  { id: 'button', name: 'the cardboard is the button', motto: 'the child plays with the box, not with the screen.', color: 'var(--btn)' },
+  { id: 'answer', name: 'how a phone can answer', motto: 'use two. one fast, one surprise.', color: 'var(--ans)' },
+];
+
+const DEMOS = [
+// ---------------- FEEL ----------------
+{ id: 'touch', group: 'feel', icon: '👆', name: 'touch', sub: 'tap, hold, draw',
+  run(stage, life) {
+    const { vis, read } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sTap = pill(read, 'taps', '0'), sHold = pill(read, 'longest hold', '0.0s'), sF = pill(read, 'fingers', '0');
+    hint(vis, 'tap · hold · draw with one or more fingers');
+    let taps = 0, longest = 0;
+    const ptrs = new Map(), ripples = [], trail = [];
+    life.on(cv.c, 'pointerdown', e => {
+      try { cv.c.setPointerCapture(e.pointerId); } catch (_) {}
+      const p = { x: e.offsetX, y: e.offsetY, t: now(), moved: 0 };
+      ptrs.set(e.pointerId, p); ripples.push({ x: p.x, y: p.y, t: p.t }); sF(ptrs.size);
+    });
+    life.on(cv.c, 'pointermove', e => {
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      p.moved += Math.hypot(e.offsetX - p.x, e.offsetY - p.y); p.x = e.offsetX; p.y = e.offsetY;
+      trail.push({ x: p.x, y: p.y, t: now(), id: e.pointerId });
+    });
+    const up = e => {
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      ptrs.delete(e.pointerId); sF(ptrs.size);
+      const dt = now() - p.t;
+      if (dt < 300 && p.moved < 15) { taps++; sTap(taps); pop(vis, 'tap!'); }
+      else if (p.moved < 15 && dt > 600) pop(vis, 'held ' + (dt / 1000).toFixed(1) + 's');
+      else if (p.moved > 60) pop(vis, '✏️ drawn!');
+    };
+    life.on(cv.c, 'pointerup', up); life.on(cv.c, 'pointercancel', up);
+    life.loop(() => {
+      const t = now(), W = cv.W, H = cv.H;
+      x.clearRect(0, 0, W, H);
+      while (trail.length && t - trail[0].t > 1500) trail.shift();
+      x.lineCap = 'round';
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i]; if (a.id !== b.id) continue;
+        const age = (t - b.t) / 1500;
+        x.strokeStyle = `hsla(${(b.t / 8) % 360},90%,55%,${1 - age})`; x.lineWidth = 20 * (1 - age) + 2;
+        x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+      }
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i], age = (t - r.t) / 700;
+        if (age > 1) { ripples.splice(i, 1); continue; }
+        x.strokeStyle = `rgba(61,181,165,${1 - age})`; x.lineWidth = 6;
+        x.beginPath(); x.arc(r.x, r.y, 20 + age * 80, 0, Math.PI * 2); x.stroke();
+      }
+      for (const p of ptrs.values()) {
+        const dt = (t - p.t) / 1000;
+        if (p.moved < 15) {
+          if (dt > longest) { longest = dt; sHold(longest.toFixed(1) + 's'); }
+          x.fillStyle = 'rgba(255,93,143,.35)'; x.beginPath(); x.arc(p.x, p.y, 30 + Math.min(dt, 3) * 30, 0, Math.PI * 2); x.fill();
+        }
+      }
+    });
+  } },
+
+{ id: 'camera', group: 'feel', icon: '📷', name: 'camera', sub: 'wave, come close',
+  ask: { icon: '📷', text: 'The phone will ask to use the camera. It only looks at light and movement, nothing is saved or sent.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sM = pill(read, 'movement', '0'), sL = pill(read, 'light', '0'); const k = sensSlider(ctrl);
+    hint(vis, 'wave at the camera, or bring your hand close');
+    let base = null, mv = 0, state = 'idle', until = 0, quietSince = 0;
+    const hist = [];
+    await cameraRig(vis, ctrl, life, { facing: 'user', onFrame: (s, t) => {
+      mv = mv * 0.6 + s.motion * 0.4;
+      base = base == null ? s.bright : base * 0.99 + s.bright * 0.01;
+      sM(mv.toFixed(0)); sL(s.bright.toFixed(0));
+      hist.push(mv); if (hist.length > 160) hist.shift();
+      const close = s.bright < base * 0.55;
+      if (close) { if (state !== 'close') pop(vis, '😲 close!'); state = 'close'; until = t + 500; }
+      else if (mv > 7 / k()) { if (state !== 'wave' && t - quietSince > 300) pop(vis, '👋 wave!'); state = 'wave'; until = t + 600; }
+      else if (t > until) { if (state !== 'idle') quietSince = t; state = 'idle'; }
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      x.font = `${Math.min(W, H) * 0.42}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(state === 'close' ? '😲' : state === 'wave' ? '👋' : '🙂', W / 2, H * 0.42);
+      x.strokeStyle = '#3db5a5'; x.lineWidth = 4; x.beginPath();
+      hist.forEach((v, i) => { const px = W * i / 160, py = H * 0.92 - Math.min(v * 4, H * 0.25); i ? x.lineTo(px, py) : x.moveTo(px, py); });
+      x.stroke();
+    } });
+  } },
+
+{ id: 'microphone', group: 'feel', icon: '🎤', name: 'microphone', sub: 'clap, blow, sing',
+  ask: { icon: '🎤', text: 'The phone will ask to use the microphone. It only measures sound, nothing is recorded.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sV = pill(read, 'loudness', '0'), sC = pill(read, 'claps', '0'), sN = pill(read, 'note', '–');
+    const k = sensSlider(ctrl);
+    hint(vis, 'clap · blow on the phone · sing a note');
+    const mic = await openMic(life);
+    let smooth = 0, lastClap = 0, claps = 0, blowMs = 0, lastT = now(), frame = 0, f0 = 0, label = '';
+    life.loop(t => {
+      const dt = t - lastT; lastT = t;
+      const rms = mic.read(), kk = k();
+      if (rms > 0.22 / kk && smooth < 0.06 / kk && t - lastClap > 250) { lastClap = t; claps++; sC(claps); pop(vis, '👏 clap!'); }
+      smooth = smooth * 0.85 + rms * 0.15;
+      if (frame++ % 2 === 0) f0 = rms > 0.015 ? findPitch(mic.td, mic.sr) : 0;
+      const low = mic.band(20, 400);
+      const blowing = !f0 && rms > 0.05 / kk && low > 150;
+      blowMs = blowing ? blowMs + dt : Math.max(0, blowMs - dt * 2);
+      label = blowMs > 200 ? '💨 blowing' : f0 ? '🎵 singing' : '';
+      if (f0) sN(noteName(f0));
+      sV(Math.round(rms * 400));
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      const R = Math.min(W, H) * (0.12 + Math.min(rms * 2.5, 0.3));
+      x.fillStyle = blowMs > 200 ? '#8f97e6' : f0 ? '#ff5d8f' : '#3db5a5';
+      x.beginPath(); x.arc(W / 2, H * 0.42, R, 0, Math.PI * 2); x.fill();
+      x.fillStyle = INK; x.font = '800 28px "Baloo 2", system-ui'; x.textAlign = 'center';
+      x.fillText(label, W / 2, H * 0.42 + R + 34);
+      const n = 64, bw = W / n;
+      for (let i = 0; i < n; i++) { const v = mic.fd[i * 4] / 255; x.fillStyle = `rgba(31,26,23,${0.15 + v * 0.6})`; x.fillRect(i * bw + 1, H - v * H * 0.22 - 30, bw - 2, v * H * 0.22); }
+    });
+  } },
+
+{ id: 'tilt', group: 'feel', icon: '📐', name: 'tilt', sub: 'lean it, pour it', need: 'motion',
+  ask: { icon: '📐', text: 'The phone will ask to use motion. Tilt it to roll the ball and pour the water.' },
+  run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sLR = pill(read, 'left / right', '0°'), sFB = pill(read, 'front / back', '0°');
+    ctrl.append(h('button', { class: 'btn', onclick: () => { level = 0.7; } }, '🚰 refill'));
+    const st = expectData(life, vis, 'No tilt data. Open this page on a phone in Chrome and allow motion. If you tapped Don’t Allow, close the tab and open the link again.');
+    let g = 0, b = 0, level = 0.7, bx = 0, by = 0;
+    const drops = [];
+    life.on(window, 'deviceorientation', e => { if (e.gamma == null) return; st.got = true; g = e.gamma; b = e.beta; sLR(Math.round(g) + '°'); sFB(Math.round(b) + '°'); });
+    life.loop(() => {
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      const wide = W > H, R = Math.min(wide ? W / 4 : W / 2, wide ? H / 2 : H / 4) * 0.8;
+      const lx = wide ? W * 0.27 : W / 2, ly = wide ? H / 2 : H * 0.27;
+      bx += (clamp(g / 45, -1, 1) - bx) * 0.15; by += (clamp(b / 45, -1, 1) - by) * 0.15;
+      x.fillStyle = '#e8f7f4'; x.strokeStyle = INK; x.lineWidth = 5;
+      x.beginPath(); x.arc(lx, ly, R, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.lineWidth = 2; x.beginPath(); x.arc(lx, ly, R * 0.25, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = Math.hypot(bx, by) < 0.12 ? '#5cd65c' : '#ff5d8f';
+      x.beginPath(); x.arc(lx + bx * R * 0.75, ly + by * R * 0.75, R * 0.2, 0, Math.PI * 2); x.fill();
+      // glass of water
+      const gx = wide ? W * 0.73 : W / 2, gyc = wide ? H / 2 : H * 0.72, gw = R * 0.8, gh = R * 1.3;
+      const a = clamp(-g, -85, 85) * Math.PI / 180;
+      const left = gx - gw / 2, top = gyc - gh / 2, bottom = gyc + gh / 2;
+      const pouring = Math.abs(g) > 50 && level > 0.02;
+      if (pouring) {
+        level = Math.max(0, level - 0.004);
+        const side = g > 0 ? 1 : -1;
+        drops.push({ x: gx + side * gw / 2, y: top, vx: side * 1.5, vy: 0 });
+      }
+      x.save(); x.beginPath(); x.rect(left, top, gw, gh); x.clip();
+      x.translate(gx, bottom - level * gh); x.rotate(a);
+      x.fillStyle = '#4d8dff'; x.fillRect(-gw * 2, 0, gw * 4, gh * 4); x.restore();
+      x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.moveTo(left, top); x.lineTo(left, bottom); x.lineTo(left + gw, bottom); x.lineTo(left + gw, top); x.stroke();
+      const gvx = -Math.sin(a) * 0.5, gvy = Math.cos(a) * 0.5;
+      x.fillStyle = '#4d8dff';
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i]; d.vx += gvx; d.vy += gvy; d.x += d.vx; d.y += d.vy;
+        if (d.x < -20 || d.x > W + 20 || d.y > H + 20 || d.y < -20) { drops.splice(i, 1); continue; }
+        x.beginPath(); x.arc(d.x, d.y, 5, 0, Math.PI * 2); x.fill();
+      }
+      if (pouring) { x.fillStyle = INK; x.font = '800 26px "Baloo 2", system-ui'; x.textAlign = 'center'; x.fillText('pouring!', gx, top - 14); }
+    });
+  } },
+
+{ id: 'shake', group: 'feel', icon: '🫨', name: 'shake', sub: 'shake, pick it up', need: 'motion',
+  ask: { icon: '🫨', text: 'The phone will ask to use motion. Put the phone down, pick it up, then shake it.' },
+  run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sS = pill(read, 'shakes', '0'), sE = pill(read, 'energy', '0'), k = sensSlider(ctrl);
+    const st = expectData(life, vis, 'No motion data. Open this page on a phone in Chrome and allow motion. If you tapped Don’t Allow, close the tab and open the link again.');
+    hint(vis, 'put it down for a moment, then pick it up and shake it');
+    const lin = linAcc();
+    let energy = 0, shakes = 0, lastShake = 0, stillSince = now(), resting = false, dizzy = 0;
+    life.on(window, 'devicemotion', e => {
+      const m = lin(e); if (m == null) return; st.got = true;
+      const t = now(); energy = energy * 0.8 + m * 0.2;
+      if (m > 14 / k() && t - lastShake > 250) { lastShake = t; shakes++; sS(shakes); dizzy = t + 1500; if (shakes % 5 === 0) pop(vis, '🫨 shake!'); }
+      if (m < 0.35) { if (t - stillSince > 1200 && !resting) resting = true; }
+      else { if (resting && m > 1.2) { pop(vis, '🙌 picked up!'); resting = false; } stillSince = t; }
+    });
+    life.loop(t => {
+      sE(energy.toFixed(1));
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      const R = Math.min(W, H) * 0.3, wob = Math.min(energy, 20) * 0.02;
+      const sx = 1 + Math.sin(t / 40) * wob, sy = 1 - Math.sin(t / 40) * wob;
+      x.save(); x.translate(W / 2, H * 0.48); x.scale(sx, sy);
+      x.fillStyle = resting ? '#8f97e6' : '#ff8a4c'; x.strokeStyle = INK; x.lineWidth = 6;
+      x.beginPath(); x.ellipse(0, 0, R, R * 0.9, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.restore();
+      const isDizzy = t < dizzy;
+      if (isDizzy) {
+        x.strokeStyle = INK; x.lineWidth = 4;
+        for (const ex of [-0.35, 0.35]) { x.beginPath(); for (let i = 0; i < 60; i++) { const ang = i * 0.35 + t / 100, rr = i * R * 0.004; const px = W / 2 + ex * R + Math.cos(ang) * rr, py = H * 0.43 + Math.sin(ang) * rr; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+      } else {
+        x.fillStyle = INK;
+        for (const ex of [-0.35, 0.35]) { x.beginPath(); resting ? x.fillRect(W / 2 + ex * R - R * 0.12, H * 0.43, R * 0.24, R * 0.05) : x.arc(W / 2 + ex * R, H * 0.43, R * 0.1, 0, Math.PI * 2); x.fill(); }
+      }
+      x.font = '800 24px "Baloo 2", system-ui'; x.textAlign = 'center'; x.fillStyle = INK;
+      x.fillText(resting ? 'resting… zzz' : isDizzy ? 'whoa!' : '', W / 2, H * 0.48 + R + 30);
+    });
+  } },
+
+{ id: 'turn', group: 'feel', icon: '🧭', name: 'turn', sub: 'spin, aim, look around', need: 'motion',
+  ask: { icon: '🧭', text: 'The phone will ask to use motion. Hold it flat and turn around to find the star.' },
+  run(stage, life) {
+    const { vis, read } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sH = pill(read, 'facing', '–'), sSp = pill(read, 'spins', '0'), sF = pill(read, 'stars found', '0');
+    const st = expectData(life, vis, 'No compass data. Open this page on a phone in Chrome and allow motion. If you tapped Don’t Allow, close the tab and open the link again. Hold the phone flat.');
+    let heading = null, shown = 0, total = 0, prev = null, target = Math.random() * 360, found = 0, holdOn = 0;
+    const setH = v => { st.got = true; heading = (v + 360) % 360; };
+    life.on(window, 'deviceorientationabsolute', e => { if (e.alpha != null) setH(360 - e.alpha); });
+    life.on(window, 'deviceorientation', e => {
+      if (e.webkitCompassHeading != null) setH(e.webkitCompassHeading);
+      else if (e.absolute && e.alpha != null) setH(360 - e.alpha);
+    });
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    life.loop(t => {
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      if (heading != null) {
+        if (prev != null) { let d = heading - prev; if (d > 180) d -= 360; if (d < -180) d += 360; total += d; }
+        prev = heading;
+        let d = shown - heading; if (d > 180) d -= 360; if (d < -180) d += 360; shown -= d * 0.2;
+        sH(Math.round(heading) + '° ' + dirs[Math.round(heading / 45) % 8]); sSp(Math.floor(Math.abs(total) / 360));
+        let off = target - heading; if (off > 180) off -= 360; if (off < -180) off += 360;
+        if (Math.abs(off) < 12) { if (!holdOn) holdOn = t; if (t - holdOn > 600) { found++; sF(found); pop(vis, '⭐ found it!'); SFX.magic(); target = Math.random() * 360; holdOn = 0; } }
+        else holdOn = 0;
+      }
+      const R = Math.min(W, H) * 0.4, cx = W / 2, cy = H / 2;
+      x.save(); x.translate(cx, cy); x.rotate(-shown * Math.PI / 180);
+      x.fillStyle = '#fff'; x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.font = `800 ${R * 0.18}px "Baloo 2", system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      ['N', 'E', 'S', 'W'].forEach((l, i) => { x.save(); x.rotate(i * Math.PI / 2); x.fillStyle = l === 'N' ? '#e5484d' : INK; x.fillText(l, 0, -R * 0.78); x.restore(); });
+      x.save(); x.rotate(target * Math.PI / 180); x.font = `${R * 0.2}px system-ui`; x.fillText('⭐', 0, -R * 0.52); x.restore();
+      x.restore();
+      x.fillStyle = '#ff5d8f'; x.beginPath(); x.moveTo(cx, cy - R - 4); x.lineTo(cx - 14, cy - R - 30); x.lineTo(cx + 14, cy - R - 30); x.closePath(); x.fill();
+      x.fillStyle = INK; x.font = '600 18px "Baloo 2", system-ui'; x.textAlign = 'center'; x.fillText('turn until the ⭐ is at the top', cx, cy + R + 28 > H - 10 ? H - 12 : cy + R + 28);
+    });
+  } },
+
+{ id: 'place', group: 'feel', icon: '📍', name: 'place', sub: 'walk, find, arrive', badge: 'outside',
+  ask: { icon: '📍', text: 'The phone will ask for your location. Best outside: drop a pin, walk away, then come back.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    if (!navigator.geolocation) throw new Error('This browser cannot find its location.');
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sA = pill(read, 'accuracy', '–'), sW = pill(read, 'walked', '0 m'), sP = pill(read, 'to pin', '–');
+    let start = null, cur = null, last = null, walked = 0, pin = null, away = false;
+    const path = [];
+    const dist = (a, b) => { const R = 6371000, toR = Math.PI / 180, dLa = (b.lat - a.lat) * toR, dLo = (b.lng - a.lng) * toR;
+      const s = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s)); };
+    const local = p => ({ x: (p.lng - start.lng) * 111320 * Math.cos(start.lat * Math.PI / 180), y: -(p.lat - start.lat) * 110540 });
+    ctrl.append(h('button', { class: 'btn', onclick: () => { if (cur) { pin = { ...cur }; away = false; pop(vis, '📍 pin dropped'); } } }, '📍 drop a pin here'));
+    await new Promise((res, rej) => {
+      const id = navigator.geolocation.watchPosition(p => {
+        cur = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+        if (!start) { start = cur; last = cur; }
+        sA('±' + Math.round(cur.acc) + ' m');
+        const d = dist(last, cur);
+        if (d > Math.max(4, cur.acc * 0.5)) { walked += d; last = cur; sW(Math.round(walked) + ' m'); }
+        path.push(local(cur)); if (path.length > 500) path.shift();
+        if (pin) {
+          const dp = dist(pin, cur); sP(Math.round(dp) + ' m');
+          if (dp > 25) away = true;
+          if (away && dp < Math.max(10, cur.acc)) { away = false; pop(vis, '🎉 arrived!'); SFX.tada(); buzz([60, 60, 60]); }
+        }
+        res();
+      }, e => rej(e.code === 1 ? Object.assign(new Error(''), { name: 'NotAllowedError' }) : new Error('Could not find the location: ' + e.message)),
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+      life.add(() => navigator.geolocation.clearWatch(id));
+    });
+    hint(vis, 'drop a pin, walk 30 m away, then come back');
+    life.loop(() => {
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      if (!cur) return;
+      const pts = path.concat(pin ? [local(pin)] : []);
+      let ext = 20; pts.forEach(p => { ext = Math.max(ext, Math.abs(p.x), Math.abs(p.y)); });
+      const sc = Math.min(W, H) * 0.42 / ext, cx = W / 2, cy = H / 2;
+      x.strokeStyle = 'rgba(31,26,23,.1)'; x.lineWidth = 1;
+      for (let gx = -ext; gx <= ext; gx += 10) { x.beginPath(); x.moveTo(cx + gx * sc, 0); x.lineTo(cx + gx * sc, H); x.stroke(); x.beginPath(); x.moveTo(0, cy + gx * sc); x.lineTo(W, cy + gx * sc); x.stroke(); }
+      x.strokeStyle = '#3db5a5'; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath();
+      path.forEach((p, i) => i ? x.lineTo(cx + p.x * sc, cy + p.y * sc) : x.moveTo(cx + p.x * sc, cy + p.y * sc)); x.stroke();
+      if (pin) { const p = local(pin); x.font = '34px system-ui'; x.textAlign = 'center'; x.fillText('📍', cx + p.x * sc, cy + p.y * sc - 6); }
+      const me = local(cur);
+      x.fillStyle = 'rgba(77,141,255,.15)'; x.beginPath(); x.arc(cx + me.x * sc, cy + me.y * sc, cur.acc * sc, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#4d8dff'; x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.arc(cx + me.x * sc, cy + me.y * sc, 11, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.fillStyle = INK; x.font = '600 14px "Baloo 2", system-ui'; x.textAlign = 'left'; x.fillText('grid = 10 m', 10, 20);
+    });
+  } },
+
+{ id: 'time', group: 'feel', icon: '⏰', name: 'time', sub: 'wait, day or night',
+  run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sDN = pill(read, 'right now', '–'), sT = pill(read, 'timer', '–');
+    let end = 0, total = 0;
+    [['10 s', 10], ['30 s', 30], ['1 min', 60]].forEach(([l, s]) => ctrl.append(h('button', { class: 'btn', onclick: () => { ac(); total = s * 1000; end = now() + total; } }, '⏳ wait ' + l)));
+    life.loop(() => {
+      const W = cv.W, H = cv.H, d = new Date(), hr = d.getHours() + d.getMinutes() / 60;
+      const day = hr >= 6 && hr < 18;
+      sDN(day ? '☀️ day' : '🌙 night');
+      const sky = x.createLinearGradient(0, 0, 0, H);
+      if (day) { sky.addColorStop(0, '#7cc8ff'); sky.addColorStop(1, '#dff3ff'); } else { sky.addColorStop(0, '#0f1640'); sky.addColorStop(1, '#3a3f7a'); }
+      x.fillStyle = sky; x.fillRect(0, 0, W, H);
+      const frac = day ? (hr - 6) / 12 : ((hr + 6) % 24) / 12;
+      const ox = W * (0.1 + frac * 0.8), oy = H * 0.7 - Math.sin(frac * Math.PI) * H * 0.5;
+      x.font = `${Math.min(W, H) * 0.16}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(day ? '☀️' : '🌙', ox, oy);
+      x.fillStyle = day ? INK : '#fff'; x.font = `800 ${Math.min(W * 0.16, H * 0.2)}px "Baloo 2", system-ui`;
+      x.fillText(d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), W / 2, H * 0.82);
+      if (end) {
+        const left = end - now();
+        if (left <= 0) { end = 0; sT('done!'); pop(vis, '⏰ time!'); SFX.tada(); buzz([200, 100, 200]); }
+        else {
+          sT(Math.ceil(left / 1000) + ' s');
+          const R = Math.min(W, H) * 0.16, cx = W / 2, cy = H * 0.4;
+          x.lineWidth = 14; x.strokeStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+          x.strokeStyle = '#ff5d8f'; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / total)); x.stroke();
+        }
+      }
+    });
+  } },
+
+// ---------------- CARDBOARD IS THE BUTTON ----------------
+{ id: 'cover', group: 'button', icon: '✋', name: 'cover it', sub: 'the camera sees dark',
+  ask: { icon: '✋', text: 'The phone will ask to use the camera. Cover the camera with a cardboard flap or your hand.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sL = pill(read, 'light', '0'), sC = pill(read, 'covers', '0'); const k = sensSlider(ctrl);
+    let base = null, covered = false, covers = 0;
+    const stars = Array.from({ length: 40 }, () => [Math.random(), Math.random() * 0.7, Math.random() * 2 + 1]);
+    await cameraRig(vis, ctrl, life, { facing: 'user', onFrame: s => {
+      sL(s.bright.toFixed(0));
+      if (!covered) base = base == null ? s.bright : base * 0.97 + s.bright * 0.03;
+      const dark = s.bright < Math.max(12, base * (0.45 / Math.sqrt(k())));
+      if (dark && !covered) { covered = true; covers++; sC(covers); SFX.boing(); }
+      else if (!dark && covered && s.bright > base * 0.6) { covered = false; pop(vis, '👀 peekaboo!'); }
+      const W = cv.W, H = cv.H;
+      x.fillStyle = covered ? '#141a3d' : '#ffe9a8'; x.fillRect(0, 0, W, H);
+      if (covered) { x.fillStyle = '#fff'; stars.forEach(([a, b, r]) => { x.beginPath(); x.arc(a * W, b * H, r, 0, Math.PI * 2); x.fill(); }); }
+      drawEyes(x, W, H, { open: covered ? 0 : 1, bg: covered ? '#141a3d' : '#ffe9a8', mouth: covered ? 'line' : 'smile' });
+      x.fillStyle = covered ? '#fff' : INK; x.font = '800 26px "Baloo 2", system-ui'; x.textAlign = 'center';
+      x.fillText(covered ? 'it\'s dark… zzz' : 'cover the camera', W / 2, H - 22);
+    } });
+  } },
+
+{ id: 'knock', group: 'button', icon: '🚪', name: 'knock on it', sub: 'it feels the bump', need: 'motion',
+  ask: { icon: '🚪', text: 'The phone will ask to use motion. Put the phone against the box (or on a table) and knock next to it.' },
+  run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sK = pill(read, 'knocks', '0'); const k = sensSlider(ctrl);
+    const st = expectData(life, vis, 'No motion data. Open this page on a phone in Chrome and allow motion. If you tapped Don’t Allow, close the tab and open the link again.');
+    hint(vis, 'knock knock! (works best with the phone lying on the cardboard)');
+    let prev = null, last = 0, run = 0, total = 0, shakeT = 0, openT = 0;
+    life.on(window, 'devicemotion', e => {
+      const a = e.accelerationIncludingGravity; if (!a || a.x == null) return; st.got = true;
+      if (prev) {
+        const j = Math.hypot(a.x - prev.x, a.y - prev.y, a.z - prev.z), t = now();
+        if (j > 1.6 / k() && t - last > 140) { last = t; run++; total++; sK(total); shakeT = t; tone({ type: 'triangle', f: 220, f2: 140, dur: 0.08, vol: 0.4 }); }
+      }
+      prev = { x: a.x, y: a.y, z: a.z };
+    });
+    life.loop(t => {
+      if (run && t - last > 900) { pop(vis, run === 1 ? 'who\'s there?' : `come in! (${run} knocks)`); openT = t; run = 0; }
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      const dw = Math.min(W * 0.45, H * 0.45), dh = dw * 1.6, dx = W / 2 - dw / 2 + (t - shakeT < 120 ? Math.sin(t) * 6 : 0), dy = H / 2 - dh / 2;
+      const opening = clamp(1 - (t - openT) / 2500, 0, 1);
+      if (opening > 0) { x.fillStyle = '#ffcc33'; x.fillRect(dx, dy, dw, dh); x.font = `${dw * 0.5}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🦖', W / 2, H / 2 + dh * 0.1); }
+      const ow = dw * (1 - opening * 0.75);
+      x.fillStyle = '#c98b4f'; x.strokeStyle = INK; x.lineWidth = 6; x.fillRect(dx, dy, ow, dh); x.strokeRect(dx, dy, dw, dh);
+      x.fillStyle = INK; x.beginPath(); x.arc(dx + ow * 0.82, dy + dh * 0.55, 7, 0, Math.PI * 2); x.fill();
+    });
+  } },
+
+{ id: 'blow', group: 'button', icon: '🌬️', name: 'blow in it', sub: 'it hears the air',
+  ask: { icon: '🌬️', text: 'The phone will ask to use the microphone. Blow into the hole near the bottom of the phone.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sB = pill(read, 'wind', '0'), sP = pill(read, 'puffs', '0'); const k = sensSlider(ctrl);
+    const mic = await openMic(life);
+    let ang = 0, spin = 0, blowing = false, puffs = 0;
+    life.loop(() => {
+      const rms = mic.read(), low = mic.band(20, 500), kk = k();
+      const wind = rms > 0.04 / kk && low > 140 ? clamp((rms * kk - 0.04) * 8, 0, 1) : 0;
+      if (wind > 0.1 && !blowing) { blowing = true; puffs++; sP(puffs); }
+      if (wind < 0.03) blowing = false;
+      spin = spin * 0.97 + wind * 0.05; ang += spin;
+      sB(Math.round(wind * 100));
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      const R = Math.min(W, H) * 0.32, cx = W / 2, cy = H * 0.42;
+      x.strokeStyle = INK; x.lineWidth = 8; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, H - 20); x.stroke();
+      const cols = ['#ff5d8f', '#ffcc33', '#3db5a5', '#8f97e6'];
+      x.save(); x.translate(cx, cy); x.rotate(ang);
+      for (let i = 0; i < 4; i++) { x.rotate(Math.PI / 2); x.fillStyle = cols[i]; x.beginPath(); x.moveTo(0, 0); x.lineTo(R, 0); x.lineTo(R * 0.15, -R * 0.6); x.closePath(); x.fill(); x.lineWidth = 4; x.stroke(); }
+      x.restore();
+      x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, 9, 0, Math.PI * 2); x.fill();
+    });
+  } },
+
+{ id: 'card', group: 'button', icon: '🎴', name: 'feed it a card', sub: 'it reads the code',
+  ask: { icon: '🎴', text: 'The phone will ask to use the camera. Hold a card with a QR code in front of it.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const sR = pill(read, 'last card', '–'), sN = pill(read, 'cards read', '0');
+    const shown = h('div', { class: 'center' }, h('div', { class: 'big' }, '🎴'), h('div', { style: 'font-size:20px;font-weight:600' }, 'show me a QR code'));
+    vis.append(shown);
+    const rig = await cameraRig(vis, ctrl, life, { facing: 'environment' });
+    rig.video.style.cssText = 'width:44%;max-width:260px';
+    const EMOJI = { fish: '🐟', star: '⭐', rocket: '🚀', cat: '🐱', dino: '🦖', apple: '🍎', sun: '☀️', moon: '🌙' };
+    let detector = null, scanC = null, scanX = null;
+    if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+    if (!detector) { await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'); scanC = document.createElement('canvas'); scanX = scanC.getContext('2d', { willReadFrequently: true }); }
+    let lastText = '', lastAt = 0, count = 0, busy = false;
+    const found = txt => {
+      const t = now(); if (txt === lastText && t - lastAt < 2500) { lastAt = t; return; }
+      lastText = txt; lastAt = t; count++; sN(count); sR(txt.length > 14 ? txt.slice(0, 14) + '…' : txt);
+      const key = txt.trim().toLowerCase();
+      shown.replaceChildren(h('div', { class: 'big' }, EMOJI[key] || '✨'), h('div', { style: 'font-size:24px;font-weight:800;word-break:break-all;max-width:90%' }, txt));
+      SFX.magic(); buzz(50);
+    };
+    life.every(250, async () => {
+      const v = rig.video; if (busy || v.readyState < 2) return; busy = true;
+      try {
+        if (detector) { const r = await detector.detect(v); if (r[0]) found(r[0].rawValue); }
+        else if (window.jsQR) {
+          const w = 400, hh = Math.round(w * v.videoHeight / v.videoWidth) || 300;
+          scanC.width = w; scanC.height = hh; scanX.drawImage(v, 0, 0, w, hh);
+          const r = window.jsQR(scanX.getImageData(0, 0, w, hh).data, w, hh, { inversionAttempts: 'dontInvert' });
+          if (r && r.data) found(r.data);
+        }
+      } catch (e) {} finally { busy = false; }
+    });
+    const words = Object.keys(EMOJI); let wi = 0, overlay = null;
+    ctrl.append(h('button', { class: 'btn', onclick: async () => {
+      if (overlay) { overlay.remove(); overlay = null; return; }
+      await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+      const word = words[wi++ % words.length], q = window.qrcode(0, 'M'); q.addData(word); q.make();
+      overlay = h('div', { class: 'center', style: 'background:#fff;z-index:5' }, h('div', { style: 'font-weight:800;font-size:20px' }, 'test card: ' + word + ' (scan it with another phone)'));
+      const img = h('div', { style: 'width:min(70vw,50vh)' }); img.innerHTML = q.createSvgTag({ scalable: true, margin: 2 });
+      overlay.append(img, h('div', { style: 'opacity:.6' }, 'tap the button again to close'));
+      vis.append(overlay);
+    } }, '🖨️ show a test card'));
+  } },
+
+{ id: 'roll', group: 'button', icon: '⚽', name: 'roll a ball past', sub: 'camera sees it move',
+  ask: { icon: '⚽', text: 'The phone will ask to use the camera. Put it under a cardboard ramp and roll a ball over the camera.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const sG = pill(read, 'goals', '0'), sM = pill(read, 'movement', '0'); const k = sensSlider(ctrl);
+    const board = h('div', { class: 'center' }, h('div', { style: 'font-size:22px;font-weight:800' }, 'GOALS'), h('div', { class: 'big', style: 'font-size:clamp(80px,30vw,200px)' }, '0'));
+    vis.append(board);
+    let goals = 0, quiet = 0, armed = true;
+    await cameraRig(vis, ctrl, life, { facing: 'user', onFrame: (s, t) => {
+      sM(s.motion.toFixed(0));
+      if (s.motion > 10 / k()) {
+        if (armed && t - quiet > 350) { goals++; sG(goals); board.lastChild.textContent = goals; pop(vis, '⚽ GOAL!'); SFX.tada(); buzz(80); }
+        armed = false;
+      } else if (s.motion < 3 / k()) { if (!armed) quiet = t; armed = true; }
+    } });
+    ctrl.append(h('button', { class: 'btn', onclick: () => { goals = 0; sG(0); board.lastChild.textContent = '0'; } }, 'reset'));
+  } },
+
+{ id: 'crank', group: 'button', icon: '⚙️', name: 'turn the crank', sub: 'camera counts turns',
+  ask: { icon: '⚙️', text: 'The phone will ask to use the camera. Put a white wheel with one black stripe in front of the camera and turn it.' },
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sT = pill(read, 'turns', '0'), sS = pill(read, 'speed', '0 /min'), sL = pill(read, 'light', '0');
+    let stripes = 1, edges = 0, lo = 255, hi = 0, isDark = false, ang = 0, target = 0;
+    const times = [];
+    const sel = h('select', { onchange: e => { stripes = +e.target.value; } }, [1, 2, 3, 4].map(n => h('option', { value: n }, n + ' stripe' + (n > 1 ? 's' : '') + ' per turn')));
+    ctrl.append(sel, h('button', { class: 'btn', onclick: () => { edges = 0; target = ang = 0; sT(0); } }, 'reset'));
+    await cameraRig(vis, ctrl, life, { facing: 'user', onFrame: (s, t) => {
+      sL(s.bright.toFixed(0));
+      lo = Math.min(lo + 0.3, s.bright); hi = Math.max(hi - 0.3, s.bright);
+      const range = hi - lo, mid = (hi + lo) / 2;
+      if (range > 18) {
+        if (!isDark && s.bright < mid - range * 0.15) { isDark = true; edges++; times.push(t); target = edges / stripes; tone({ f: 660, dur: 0.05, vol: 0.15 }); }
+        else if (isDark && s.bright > mid + range * 0.15) isDark = false;
+      }
+      while (times.length && t - times[0] > 5000) times.shift();
+      sT((edges / stripes).toFixed(stripes > 1 ? 1 : 0));
+      sS(Math.round(times.length / stripes * 12) + ' /min');
+      ang += (target - ang) * 0.15;
+      const W = cv.W, H = cv.H; x.clearRect(0, 0, W, H);
+      const R = Math.min(W, H) * 0.3, cx = W * 0.42, cy = H * 0.5;
+      x.save(); x.translate(cx, cy); x.rotate(ang * Math.PI * 2);
+      x.fillStyle = '#c98b4f'; x.strokeStyle = INK; x.lineWidth = 5; x.beginPath();
+      for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rr = i % 2 ? R : R * 0.84; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = INK; x.fillRect(-R * 0.08, -R * 0.75, R * 0.16, R * 0.6);
+      x.beginPath(); x.arc(0, 0, R * 0.12, 0, Math.PI * 2); x.fill();
+      x.restore();
+    } });
+  } },
+
+{ id: 'bed', group: 'button', icon: '🛏️', name: 'put it to bed', sub: 'it knows it lies flat', need: 'motion',
+  ask: { icon: '🛏️', text: 'The phone will ask to use motion. Lay the phone flat in its cardboard bed, then pick it up.' },
+  run(stage, life) {
+    const { vis, read } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sS = pill(read, 'state', '–'), sZ = pill(read, 'slept', '0 s');
+    const st = expectData(life, vis, 'No motion data. Open this page on a phone in Chrome and allow motion. If you tapped Don’t Allow, close the tab and open the link again.');
+    let flatSince = 0, asleep = false, sleptAt = 0, g = 0, b = 0;
+    const blink = blinker();
+    life.on(window, 'deviceorientation', e => {
+      if (e.beta == null) return; st.got = true; g = e.gamma; b = e.beta;
+      const flat = Math.abs(g) < 12 && (Math.abs(b) < 12 || Math.abs(b) > 168), t = now();
+      if (flat) { if (!flatSince) flatSince = t; if (!asleep && t - flatSince > 1200) { asleep = true; sleptAt = t; tone({ f: 523, f2: 262, dur: 0.6, vol: 0.2 }); } }
+      else { flatSince = 0; if (asleep) { asleep = false; pop(vis, '☀️ good morning!'); SFX.magic(); } }
+    });
+    life.loop(t => {
+      sS(asleep ? '😴 asleep' : '😃 awake'); if (asleep) sZ(Math.round((t - sleptAt) / 1000) + ' s');
+      const W = cv.W, H = cv.H, bg = asleep ? '#26305e' : '#fff3c4';
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      drawEyes(x, W, H, { open: asleep ? 0 : blink(), bg, mouth: asleep ? 'line' : 'smile', lx: clamp(g / 40, -1, 1), ly: clamp((b - 40) / 60, -1, 1) });
+      if (asleep) {
+        x.fillStyle = '#fff'; x.textAlign = 'center';
+        for (let i = 0; i < 3; i++) { const p = ((t / 1600) + i / 3) % 1; x.globalAlpha = 1 - p; x.font = `800 ${20 + p * 30}px "Baloo 2", system-ui`; x.fillText('z', W * 0.78 + p * 40, H * 0.3 - p * H * 0.25); }
+        x.globalAlpha = 1;
+      }
+    });
+  } },
+
+{ id: 'tag', group: 'button', icon: '🏷️', name: 'tap a tag', sub: 'a sticker it can read', badge: 'Android',
+  run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const out = h('div', { class: 'center' }, h('div', { class: 'big' }, '🏷️'), h('div', { style: 'font-size:20px;font-weight:600;max-width:420px' }, 'Tap an NFC sticker on the back of the phone.'));
+    vis.append(out);
+    if (!('NDEFReader' in window)) {
+      warn(vis, 'NFC stickers only work in Chrome on Android. iPhone web pages cannot read them.', false);
+      return;
+    }
+    const sN = pill(read, 'tags read', '0'); let n = 0;
+    const btn = h('button', { class: 'btn go', onclick: async () => {
+      try {
+        const reader = new NDEFReader(), ctl = new AbortController(); life.add(() => ctl.abort());
+        await reader.scan({ signal: ctl.signal });
+        btn.disabled = true; btn.textContent = 'listening…';
+        reader.onreading = ev => {
+          n++; sN(n);
+          const texts = []; const dec = new TextDecoder();
+          for (const r of ev.message.records) { if (r.recordType === 'text' || r.recordType === 'url') texts.push(dec.decode(r.data)); }
+          out.replaceChildren(h('div', { class: 'big' }, '✨'), h('div', { style: 'font-size:24px;font-weight:800' }, texts.join(' · ') || 'tag ' + (ev.serialNumber || '')));
+          SFX.magic(); buzz(60);
+        };
+        reader.onreadingerror = () => pop(vis, 'try again');
+      } catch (e) { warn(vis, errText(e), false); }
+    } }, 'Start NFC');
+    ctrl.append(btn);
+  } },
+
+// ---------------- ANSWER ----------------
+{ id: 'face', group: 'answer', icon: '👀', name: 'face', sub: 'eyes in cut-out holes',
+  run(stage, life) {
+    const { vis, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const cols = ['#c98b4f', '#ffcc33', '#ff5d8f', '#3db5a5', '#8f97e6', '#1f1a17'];
+    let bg = cols[0], style = 0, look = { x: 0, y: 0 }, aim = { x: 0, y: 0 }, lastTouch = 0, nextWander = 0;
+    const blink = blinker();
+    const STY = [{ n: '🙂 happy', pupil: 0.45, mouth: 'smile' }, { n: '😮 surprised', pupil: 0.25, mouth: 'o' }, { n: '😪 sleepy', pupil: 0.45, open: 0.45, mouth: 'line' }, { n: '🤩 big', pupil: 0.7, mouth: 'smile' }];
+    const sb = STY.map((s, i) => h('button', { class: 'btn' + (i ? '' : ' on'), onclick: () => { style = i; sb.forEach((b, j) => b.classList.toggle('on', j === i)); } }, s.n));
+    ctrl.append(...sb, ...cols.map(c => { const b = h('button', { class: 'sw', style: 'background:' + c, onclick: () => { bg = c; } }); return b; }));
+    life.on(cv.c, 'pointermove', e => { aim = { x: (e.offsetX / cv.W - 0.5) * 2.4, y: (e.offsetY / cv.H - 0.45) * 2.4 }; lastTouch = now(); });
+    life.on(cv.c, 'pointerdown', e => { aim = { x: (e.offsetX / cv.W - 0.5) * 2.4, y: (e.offsetY / cv.H - 0.45) * 2.4 }; lastTouch = now(); });
+    hint(vis, 'touch to make the eyes look · use it behind two holes in a box');
+    life.loop(t => {
+      if (t - lastTouch > 1500 && t > nextWander) { aim = { x: Math.random() * 2 - 1, y: Math.random() * 1.4 - 0.7 }; nextWander = t + 1200 + Math.random() * 1800; }
+      look.x += (clamp(aim.x, -1, 1) - look.x) * 0.15; look.y += (clamp(aim.y, -1, 1) - look.y) * 0.15;
+      const s = STY[style], W = cv.W, H = cv.H;
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      drawEyes(x, W, H, { open: Math.min(blink(), s.open || 1), bg, pupil: s.pupil, lx: look.x, ly: look.y, mouth: s.mouth });
+    });
+  } },
+
+{ id: 'glow', group: 'answer', icon: '💡', name: 'glow', sub: 'light through paper',
+  run(stage, life) {
+    const { vis, ctrl } = layout(stage);
+    const lamp = h('div', { class: 'full' }); vis.append(lamp);
+    const cols = ['#ffd84d', '#ff5d8f', '#3db5a5', '#4d8dff', '#b86bff', '#ffffff', '#ff8a4c'];
+    let col = cols[0], mode = 'steady';
+    ctrl.append(...cols.map(c => h('button', { class: 'sw', style: 'background:' + c, onclick: () => { col = c; } })));
+    const modes = ['steady', 'pulse', 'candle', 'rainbow'];
+    const mb = modes.map(m => h('button', { class: 'btn' + (m === mode ? ' on' : ''), onclick: () => { mode = m; mb.forEach(b => b.classList.toggle('on', b.textContent === m)); } }, m));
+    ctrl.append(...mb);
+    hint(vis, 'turn the brightness up and put paper over the screen');
+    let flick = 1;
+    life.loop(t => {
+      let c = col, a = 1;
+      if (mode === 'pulse') a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t / 500));
+      if (mode === 'candle') { flick += (Math.random() * 0.5 + 0.55 - flick) * 0.2; a = flick; c = '#ff9a2e'; }
+      if (mode === 'rainbow') c = `hsl(${(t / 20) % 360},90%,60%)`;
+      lamp.style.background = c; lamp.style.opacity = a; vis.style.background = '#000';
+    });
+  } },
+
+{ id: 'float', group: 'answer', icon: '🪼', name: 'floating picture', sub: 'a clear sheet, tilted',
+  run(stage, life) {
+    const { vis, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    let mode = 'sheet', flip = true;
+    const bS = h('button', { class: 'btn on', onclick: () => { mode = 'sheet'; bS.classList.add('on'); bP.classList.remove('on'); } }, 'one sheet');
+    const bP = h('button', { class: 'btn', onclick: () => { mode = 'pyramid'; bP.classList.add('on'); bS.classList.remove('on'); } }, '4-sided pyramid');
+    ctrl.append(bS, bP, h('button', { class: 'btn', onclick: () => { flip = !flip; } }, '⇅ flip'));
+    function jelly(t, s) {
+      const pulse = 1 + Math.sin(t / 400) * 0.06;
+      x.save(); x.scale(s, s); x.shadowColor = '#7fe7ff'; x.shadowBlur = 25;
+      x.strokeStyle = '#7fe7ff'; x.lineWidth = 3;
+      for (let i = 0; i < 6; i++) {
+        x.beginPath(); const sx = -32 + i * 13; x.moveTo(sx, 10);
+        for (let y = 10; y < 90; y += 6) x.lineTo(sx + Math.sin(t / 300 + y / 14 + i) * 6, y);
+        x.stroke();
+      }
+      x.fillStyle = 'rgba(127,231,255,.85)'; x.beginPath(); x.ellipse(0, 0, 46 * pulse, 40 / pulse, 0, Math.PI, 0); x.closePath(); x.fill();
+      x.fillStyle = '#fff'; x.shadowBlur = 0;
+      x.beginPath(); x.arc(-14, -14, 5, 0, Math.PI * 2); x.arc(14, -14, 5, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+    hint(vis, 'turn the brightness up · lay a clear sheet at 45° over the screen');
+    life.loop(t => {
+      const W = cv.W, H = cv.H; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+      const bob = Math.sin(t / 700) * 8;
+      if (mode === 'sheet') {
+        const s = Math.min(W, H) / 220;
+        x.save(); x.translate(W / 2, H / 2 + bob); if (flip) x.scale(1, -1); x.translate(0, -30 * s); jelly(t, s); x.restore();
+      } else {
+        const s = Math.min(W, H) / 520, off = Math.min(W, H) * 0.27;
+        for (let i = 0; i < 4; i++) {
+          x.save(); x.translate(W / 2, H / 2); x.rotate(i * Math.PI / 2); x.translate(0, off + bob * 0.5);
+          if (flip) x.scale(1, -1); x.translate(0, -30 * s); jelly(t, s); x.restore();
+        }
+      }
+    });
+  } },
+
+{ id: 'sound', group: 'answer', icon: '🔊', name: 'sound', sub: 'a paper cone, louder',
+  run(stage, life) {
+    const { vis } = layout(stage);
+    const pads = h('div', { class: 'pads' });
+    const list = [['beep', '🤖'], ['boing', '🦘'], ['roar', '🦖'], ['drum', '🥁'], ['magic', '✨'], ['horn', '📯'], ['laser', '🔫'], ['tada', '🎉']];
+    list.forEach(([n, e]) => pads.append(h('button', { class: 'pad', onclick: () => SFX[n]() }, h('i', {}, e), n)));
+    vis.append(h('div', { class: 'center' }, pads, h('div', { style: 'opacity:.7;font-weight:600' }, 'turn the volume up · iPhone: switch the ringer on')));
+  } },
+
+{ id: 'voice', group: 'answer', icon: '🗣️', name: 'voice', sub: 'it reads words aloud',
+  run(stage, life) {
+    const { vis, ctrl } = layout(stage);
+    if (!('speechSynthesis' in window)) { warn(vis, 'This browser cannot speak.', false); return; }
+    const input = h('input', { type: 'text', value: 'Hello! I am Reacto!', style: 'width:min(92%,520px)' });
+    const pitch = h('input', { type: 'range', min: '0.3', max: '2', step: '0.1', value: '1.4' });
+    const rate = h('input', { type: 'range', min: '0.5', max: '1.6', step: '0.1', value: '1' });
+    const vsel = h('select', {});
+    const fill = () => {
+      const vs = speechSynthesis.getVoices().slice().sort((a, b) => (b.lang.startsWith('en') - a.lang.startsWith('en')) || a.name.localeCompare(b.name));
+      vsel.replaceChildren(h('option', { value: '' }, 'default voice'), ...vs.map(v => h('option', { value: v.name }, v.name + ' (' + v.lang + ')')));
+    };
+    fill(); life.on(speechSynthesis, 'voiceschanged', fill);
+    const say = text => {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.pitch = +pitch.value; u.rate = +rate.value;
+      const v = speechSynthesis.getVoices().find(v => v.name === vsel.value); if (v) { u.voice = v; u.lang = v.lang; }
+      u.onstart = () => mouth.classList.add('talk'); u.onend = () => mouth.classList.remove('talk');
+      speechSynthesis.speak(u);
+    };
+    life.add(() => speechSynthesis.cancel());
+    const mouth = h('div', { class: 'big' }, '🙂');
+    life.loop(t => { mouth.textContent = mouth.classList.contains('talk') ? (Math.floor(t / 120) % 2 ? '😮' : '🙂') : '🙂'; });
+    const presets = ['Hello! I am Reacto!', 'Ouch! That tickles!', 'Good night, sleep tight.', 'You found me!', 'Feed me a card, please!'];
+    vis.append(h('div', { class: 'center' }, mouth, input, h('button', { class: 'btn go', onclick: () => say(input.value) }, '🗣️ say it'),
+      h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px' }, presets.map(p => h('button', { class: 'btn', onclick: () => { input.value = p; say(p); } }, p)))));
+    ctrl.append(h('label', { class: 'slider' }, 'pitch', pitch), h('label', { class: 'slider' }, 'speed', rate), vsel);
+  } },
+
+{ id: 'buzz', group: 'answer', icon: '📳', name: 'buzz', sub: 'small things jump', badge: 'Android',
+  run(stage, life) {
+    const { vis } = layout(stage);
+    const box = h('div', { class: 'center' });
+    vis.append(box);
+    box.append(h('div', { class: 'warn', style: 'max-width:520px;text-align:left' },
+      h('b', {}, '⚠️ Careful with buzz. '),
+      'Use short buzzes only. Keep the phone on something soft and low so it cannot buzz off the table. Never tape the phone shut inside a toy, and stop if it gets warm.'));
+    if (!('vibrate' in navigator)) {
+      box.append(h('div', { class: 'warn', style: 'max-width:520px' }, 'This phone cannot buzz from a web page. Buzz works in Chrome on Android, not on iPhone.'));
+      return;
+    }
+    const pats = [['tap', '👆', [40]], ['double', '✌️', [40, 80, 40]], ['heartbeat', '💓', [70, 110, 70, 600, 70, 110, 70]], ['rumble', '🌋', [500]], ['purr', '🐱', [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25]], ['SOS', '🆘', [100, 80, 100, 80, 100, 200, 300, 80, 300, 80, 300, 200, 100, 80, 100, 80, 100]]];
+    const pads = h('div', { class: 'pads', style: 'grid-template-columns:repeat(3,1fr)' });
+    pats.forEach(([n, e, p]) => pads.append(h('button', { class: 'pad', onclick: () => buzz(p) }, h('i', {}, e), n)));
+    box.append(pads, h('button', { class: 'btn', onclick: () => buzz(0) }, '⏹ stop'));
+    life.add(() => buzz(0));
+  } },
+
+{ id: 'shadow', group: 'answer', icon: '🔦', name: 'shadow', sub: 'flash and a cut-out', badge: 'test first',
+  ask: { icon: '🔦', text: 'The phone will ask to use the camera, because the flashlight belongs to the camera. Test it first: not every phone lets a web page use the flash.' },
+  async run(stage, life) {
+    const { vis, ctrl } = layout(stage);
+    const box = h('div', { class: 'center' }); vis.append(box);
+    box.append(h('div', { class: 'warn', style: 'max-width:520px;text-align:left' }, '⚠️ Do not shine the flash into anyone\'s eyes. It can get warm, so turn it off between plays.'));
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: 'environment' } } }).catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }));
+    life.add(() => stream.getTracks().forEach(t => t.stop()));
+    const track = stream.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    let on = false, blinkId = 0;
+    const set = async v => { on = v; try { await track.applyConstraints({ advanced: [{ torch: v }] }); } catch (e) {} lamp.textContent = v ? '🔦 ON' : '🔦 off'; };
+    const lamp = h('div', { class: 'big' }, '🔦 off'); box.prepend(lamp);
+    if (!caps.torch) {
+      box.append(h('div', { class: 'warn', style: 'max-width:520px' }, 'This phone does not let a web page use the flashlight (all iPhones, and some Android phones). Use the screen as the light instead.'));
+      const screen = h('div', { class: 'full', style: 'background:#fff;display:none;z-index:5' });
+      vis.append(screen);
+      ctrl.append(h('button', { class: 'btn go', onclick: () => { screen.style.display = screen.style.display === 'none' ? 'block' : 'none'; } }, '⬜ screen light on / off'));
+      life.on(screen, 'click', () => { screen.style.display = 'none'; });
+      return;
+    }
+    life.add(() => { clearInterval(blinkId); try { track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {} });
+    ctrl.append(
+      h('button', { class: 'btn go', onclick: () => { clearInterval(blinkId); set(!on); } }, 'on / off'),
+      h('button', { class: 'btn', onclick: () => { clearInterval(blinkId); let n = 0; blinkId = setInterval(() => { set(!on); if (++n >= 10) { clearInterval(blinkId); set(false); } }, 300); } }, '✨ blink 5×'));
+  } },
+
+{ id: 'friend', group: 'answer', icon: '📡', name: 'a friend', sub: 'one toy wakes another', badge: 'internet',
+  async run(stage, life) {
+    const { vis, read, ctrl } = layout(stage);
+    const cv = canvasIn(vis, life), x = cv.x;
+    const sS = pill(read, 'status', 'starting…'), sMe = pill(read, 'my code', '…');
+    hint(vis, 'open this demo on two phones and connect with the code');
+    await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+    const PRE = 'reacto-demo-';
+    let peer = null, conn = null, wakeUntil = 0, msg = '';
+    const blink = blinker();
+    const code = () => String(Math.floor(1000 + Math.random() * 9000));
+    function startPeer() {
+      const my = code(); peer = new Peer(PRE + my);
+      peer.on('open', () => { sMe(my); sS('waiting'); });
+      peer.on('connection', c => setup(c));
+      peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); startPeer(); } else if (e.type === 'peer-unavailable') { sS('code not found'); } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') sS('no internet'); else sS('error: ' + e.type); });
+    }
+    function setup(c) {
+      if (conn) conn.close(); conn = c;
+      c.on('open', () => { sS('🟢 connected'); SFX.beep(); });
+      c.on('data', d => {
+        const m = { wake: ['wake up!', 'magic'], wave: ['👋 hi friend!', 'boing'], roar: ['🦖 ROAR!', 'roar'] }[d && d.t];
+        if (!m) return; msg = m[0]; wakeUntil = now() + 3000; SFX[m[1]](); buzz([60, 40, 60]);
+      });
+      c.on('close', () => { sS('disconnected'); conn = null; });
+    }
+    startPeer(); life.add(() => { try { peer.destroy(); } catch (e) {} });
+    const input = h('input', { type: 'text', inputmode: 'numeric', maxlength: '4', placeholder: 'friend\'s code', style: 'width:150px' });
+    const send = t => { if (conn && conn.open) { conn.send({ t }); pop(vis, 'sent!'); } else pop(vis, 'connect first'); };
+    ctrl.append(input, h('button', { class: 'btn go', onclick: () => { const v = input.value.trim(); if (!/^\d{4}$/.test(v)) { sS('type 4 numbers'); return; } sS('connecting…'); setup(peer.connect(PRE + v, { reliable: true })); } }, 'connect'),
+      h('button', { class: 'btn', onclick: () => send('wake') }, '⏰ wake up'), h('button', { class: 'btn', onclick: () => send('wave') }, '👋 wave'), h('button', { class: 'btn', onclick: () => send('roar') }, '🦖 roar'));
+    life.loop(t => {
+      const W = cv.W, H = cv.H, awake = t < wakeUntil, bg = awake ? '#ffe000' : '#26305e';
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      const jump = awake ? Math.abs(Math.sin(t / 120)) * 20 : 0;
+      drawEyes(x, W, H, { open: awake ? blink() : 0, bg, mouth: awake ? 'o' : 'line', cy: H * 0.42 - jump });
+      x.fillStyle = awake ? INK : '#fff'; x.font = '800 30px "Baloo 2", system-ui'; x.textAlign = 'center';
+      x.fillText(awake ? msg : 'zzz… waiting for a friend', W / 2, H * 0.88);
+    });
+  } },
+];
+
+// ================= home + router =================
+const groupsEl = document.getElementById('groups');
+for (const g of GROUPS) {
+  const tiles = h('div', { class: 'tiles' });
+  DEMOS.filter(d => d.group === g.id).forEach(d => tiles.append(
+    h('button', { class: 'tile', onclick: () => { location.hash = d.id; } },
+      d.badge ? h('span', { class: 'badge' }, d.badge) : null, h('div', { class: 'ic' }, d.icon), h('b', {}, d.name), h('span', {}, d.sub))));
+  groupsEl.append(h('section', { class: 'group', style: 'background:' + g.color }, h('h2', {}, g.name), h('p', { class: 'motto' }, g.motto), tiles));
+}
+
+const view = document.getElementById('view'), stage = document.getElementById('stage');
+let life = null;
+function open(id, errMsg) {
+  if (life) { life.end(); life = null; }
+  stage.replaceChildren();
+  const i = DEMOS.findIndex(d => d.id === id);
+  if (i < 0) { view.classList.remove('on'); document.title = 'Reacto · Demo'; return; }
+  const d = DEMOS[i], g = GROUPS.find(g => g.id === d.group);
+  document.getElementById('vtitle').textContent = d.icon + ' ' + d.name;
+  document.getElementById('vsub').textContent = g.name + ' · ' + d.sub;
+  document.querySelector('.bar').style.background = g.color;
+  document.title = 'Reacto · ' + d.name;
+  view.classList.add('on');
+  const my = life = makeLife();
+  const go = async () => { await d.run(stage, my); };
+  if (d.ask) {
+    const gate = h('div', { class: 'gate' }, h('div', { class: 'gicon' }, d.ask.icon), h('p', {}, d.ask.text), h('button', { class: 'btn go', onclick: async e => {
+      ac(); // unlock sound inside the tap
+      e.currentTarget.disabled = true;
+      try {
+        if (d.need === 'motion') await askMotion(); // must be called straight from the tap on iPhone
+        await go();
+        gate.remove();
+      } catch (ex) {
+        console.error(ex);
+        if (life === my) open(id, errText(ex)); // start over cleanly, showing why it failed
+      }
+    } }, errMsg ? 'Try again' : 'Start'), h('div', { class: 'gerr' }, errMsg || ''));
+    stage.append(gate);
+  } else {
+    go().catch(ex => { console.error(ex); warn(stage, errText(ex)); });
+  }
+}
+function step(dir) {
+  const i = DEMOS.findIndex(d => '#' + d.id === location.hash);
+  location.hash = DEMOS[(i + dir + DEMOS.length) % DEMOS.length].id;
+}
+document.getElementById('vback').onclick = () => { history.replaceState(null, '', location.pathname); open(''); };
+document.getElementById('vprev').onclick = () => step(-1);
+document.getElementById('vnext').onclick = () => step(1);
+window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+if (location.hash) open(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
